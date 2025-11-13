@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Event Dashboard</title>
+
+    <!-- ✅ Razorpay Checkout Library -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        /* General Styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74b9ff, #a29bfe);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 🌈 NAVBAR */
+        .navbar {
+            background: linear-gradient(135deg, #6c5ce7, #341f97);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar h1 {
+            color: white;
+            font-size: 24px;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        .navbar nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            gap: 25px;
+        }
+
+        .navbar nav ul li a {
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar nav ul li a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 25px;
+            color: white;
+            text-shadow: 1px 2px 5px rgba(0,0,0,0.2);
+            font-size: 32px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        /* Create Button */
+        .create-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            transition: 0.3s;
+        }
+
+        .create-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+        }
+
+        /* Event Card */
+        .event-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .event-card h3 {
+            margin: 0 0 10px;
+            color: #2d3436;
+            font-size: 22px;
+        }
+
+        .event-card p {
+            margin: 6px 0;
+            color: #555;
+            font-size: 15px;
+        }
+
+        /* Action Buttons */
+        .event-actions {
+            margin-top: 15px;
+        }
+
+        .event-actions a,
+        .event-actions button {
+            display: inline-block;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            margin-right: 8px;
+            color: white;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .event-actions .edit { background: #3498db; }
+        .event-actions .delete { background: #e74c3c; }
+        .event-actions .pay { background: #f1c40f; color: #222; }
+
+        .event-actions a:hover,
+        .event-actions button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+
+<body>
+<header class="navbar">
+    <h1>Event Management System</h1>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/events/dashboard">Dashboard</a></li>
+        </ul>
+    </nav>
+</header>
+
+<h2>🎉 Event Dashboard</h2>
+
+<div class="container">
+    <a href="/events/create" class="create-btn">+ Create Event</a>
+
+    <div th:if="${success}">
+        <p style="color:green; font-weight:600;" th:text="${success}"></p>
+    </div>
+
+    <div th:each="event : ${events}" class="event-card">
+        <h3 th:text="${event.title}">Event Title</h3>
+        <p><strong>Date:</strong> <span th:text="${event.date}"></span></p>
+        <p><strong>Location:</strong> <span th:text="${event.location}"></span></p>
+        <p><strong>Price:</strong> ₹<span th:text="${event.price}"></span></p>
+        <p><strong>Persons:</strong> <span th:text="${event.personCount}"></span></p>
+        <p><strong>Package:</strong> <span th:text="${event.packageType}"></span></p>
+
+        <div class="event-actions">
+            <a th:href="@{'/events/edit/' + ${event.id}}" class="edit">Edit</a>
+            <a th:href="@{'/events/delete/' + ${event.id}}" class="delete">Delete</a>
+
+            <!-- ✅ Razorpay Pay Button -->
+            <button class="pay"
+                    th:attr="data-event-id=${event.id}, data-event-title=${event.title}, data-event-price=${event.price}"
+                    onclick="payWithRazorpay(this)">
+                Pay
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ Razorpay Script -->
+<script>
+    function payWithRazorpay(button) {
+        const eventId = button.getAttribute("data-event-id");
+        const eventTitle = button.getAttribute("data-event-title");
+        const eventPrice = button.getAttribute("data-event-price");
+
+        const options = {
+            "key": "rzp_test_RankCUhXa7KUCf", // ✅ your Razorpay Test Key ID
+            "amount": eventPrice * 100, // Razorpay takes amount in paise
+            "currency": "INR",
+            "name": "Event Management System",
+            "description": eventTitle,
+            "handler": function (response) {
+                alert("✅ Payment Successful!\nPayment ID: " + response.razorpay_payment_id);
+                // TODO: Optional - Send payment response to backend for verification
+                // fetch(`/events/verify-payment`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(response)});
+            },
+            "theme": { "color": "#198754" }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+    }
+</script>
+</body>
+</html>

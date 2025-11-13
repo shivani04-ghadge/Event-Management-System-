@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>Event Management System</title>
+    <style>
+        /* Unique Color Palette: Dark Blue (#2c3e50), Teal/Cyan (#00BCD4), Orange/Gold (#f39c12) */
+
+        /* Reset some default styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f4f8; /* Light blue-gray background */
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Navbar styling (Consistent Sticky Dark Navbar) */
+        .navbar {
+            background: rgba(44, 62, 80, 0.95); /* Dark Slate Blue */
+            color: #ecf0f1;
+            padding: 1rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.6rem;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .navbar ul {
+            list-style: none;
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .navbar ul li a {
+            color: #ecf0f1;
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 5px;
+        }
+
+        /* Unique Navbar Hover Effect */
+        .navbar ul li a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 3px;
+            bottom: 0;
+            left: 0;
+            background-color: #f39c12; /* Orange Accent */
+            transition: width 0.3s ease;
+        }
+
+        .navbar ul li a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero section (High Impact) */
+        .hero {
+            /* Ensure the image path is correct, using a placeholder for now */
+            background: url("images/event-img.jpg") center/cover no-repeat;
+            height: 85vh; /* Slightly taller hero */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+        /* Gradient Overlay for better readability */
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(44, 62, 80, 0.4); /* Dark overlay */
+        }
+
+        .hero-content {
+            z-index: 10;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+            letter-spacing: 2px;
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            font-weight: 300;
+            margin-top: 1rem;
+            text-shadow: 1px 1px 6px rgba(0,0,0,0.8);
+        }
+
+        /* Section Styling */
+        section {
+            padding: 3rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Section headings (Teal Accent) */
+        section h2 {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #00BCD4;
+            font-size: 2.5rem;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        section h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background-color: #f39c12; /* Orange line under heading */
+            margin: 0 auto;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        section p.intro-text { /* Specific class for the main description paragraph */
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            padding: 0 1rem;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #555;
+        }
+
+        /* Cards container */
+        .card-contented {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            padding: 1rem 0;
+        }
+
+        /* Individual cards (Premium style) */
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            padding: 2rem 1.5rem;
+            max-width: 320px;
+            text-align: center;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            border-bottom: 5px solid #00BCD4; /* Teal emphasis */
+        }
+
+        .card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 18px 35px rgba(0,0,0,0.2);
+            border-bottom: 5px solid #f39c12; /* Color flip on hover */
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 3px solid #f0f4f8;
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+            color: #666;
+            text-align: center;
+        }
+
+        /* Buttons (Consistent Orange Gradient) */
+        .btn {
+            background: linear-gradient(to right, #f39c12, #e67e22);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            background: linear-gradient(to right, #e67e22, #f39c12);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Footer (Consistent Dark Footer) */
+        footer {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        footer > div {
+            text-align: left;
+        }
+
+        footer h3 {
+            margin-bottom: 1rem;
+            color: #00BCD4; /* Teal accent */
+            font-size: 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 5px;
+        }
+
+        footer p {
+            margin: 0.5rem 0;
+            color: #bbb;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        footer .social-links a {
+            color: #f39c12;
+            text-decoration: none;
+            margin-right: 15px;
+            transition: color 0.3s;
+        }
+        footer .social-links a:hover {
+            color: #ecf0f1;
+        }
+
+        /* Copyright specific style */
+        footer .copyright {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @media(max-width: 900px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+            .hero p {
+                font-size: 1.2rem;
+            }
+            .navbar ul {
+                display: none; /* Hide for smaller screens, usually replaced by a burger menu */
+            }
+            .navbar {
+                justify-content: center;
+            }
+            footer {
+                grid-template-columns: 1fr;
+            }
+            footer > div {
+                text-align: center;
+            }
+            footer p, footer .social-links a {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<header class="navbar">
+    <h1>Event Management System</h1>
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="event-dashboard.html">Event</a></li>
+            <li><a href="Contact.html">Contact</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="register.html">Register</a></li>
+        </ul>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Event Management System</h1>
+        <p>Birthday, Marriage, Farewell party - "Exclusive events, priceless memories."</p>
+    </div>
+</section>
+
+<section>
+    <h2>Who We Are</h2>
+    <p class="intro-text">At Moments and Memories, we specialize in public celebration events - from birthday and marriage to farewell parties and anniversaries. Our aim is to capture joy, connection and unforgettable experiences. Whether you are planning an intimate gathering or a grand celebration, we bring creativity, care, and professionalism to every detail - decor, entertainment, photography, venue management, catering, and more.</p>
+</section>
+
+<section>
+    <h2>Our Services</h2>
+    <div class="card-contented">
+        <div class="card">
+            <img th:src="@{images/birthday img.jpg}" alt="Birthday Image">
+            <h3>Birthday Celebrations</h3>
+            <p>Customized themes, professional decoration, live entertainment, and cake/catering services to make every birthday unforgettable.</p>
+            <a th:href="@{/events/create}" class="btn">Book Now</a>
+        </div>
+        <div class="card">
+            <img th:src="@{/images/wedding img.jpg}" alt="Wedding Image">
+            <h3>Marriage / Wedding</h3>
+            <p>Full-scale wedding planning including venue selection, décor, catering, photography, and entertainment for a seamless celebration.</p>
+            <a th:href="@{/events/create}" class="btn">Book Now</a>
+        </div>
+        <div class="card">
+            <img th:src="@{images/farewell img.jpg}" alt="Farewell Image">
+            <h3>Farewell Parties</h3>
+            <p>Creative party setups, sound and lighting arrangements, catering, and interactive activities to make farewells memorable.</p>
+            <a th:href="@{/events/create}" class="btn">Book Now</a>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div>
+        <h3>Moments & Memories</h3>
+        <p>SGM College Road, Karad, Maharashtra, India</p>
+        <p>Phone: +91 98765 43210</p>
+        <p>Email: hello@momentsandmemories.com</p>
+    </div>
+    <div>
+        <h3>Quick Links</h3>
+        <p><a href="index.html" class="social-links">Home</a></p>
+        <p><a href="book.html" class="social-links">Events</a></p>
+        <p><a href="about.html" class="social-links">About</a></p>
+        <p><a href="Contact.html" class="social-links">Contact</a></p>
+    </div>
+    <div>
+        <h3>Follow Us</h3>
+        <p class="social-links">
+            <a href="#">Instagram</a>
+            <a href="#">Facebook</a>
+            <a href="#">YouTube</a>
+        </p>
+    </div>
+    <div class="copyright">
+        <p>© 2025 Moments & Memories. All rights reserved.</p>
+    </div>
+</footer>
+</body>
+</html>

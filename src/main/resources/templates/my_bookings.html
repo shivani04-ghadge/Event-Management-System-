@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Bookings</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background: #f4f6f8;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .container {
+            margin-top: 50px;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .card {
+            border-radius: 12px;
+            border-top: 5px solid #00BCD4;
+            margin-bottom: 20px;
+            background: #fff;
+        }
+        .btn-custom {
+            border-radius: 50px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .btn-custom:hover {
+            transform: translateY(-2px);
+        }
+        .text-muted a {
+            color: #00BCD4;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .text-muted a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>My Bookings</h2>
+
+    <!-- No bookings message -->
+    <div th:if="${#lists.isEmpty(bookings)}">
+        <p class="text-center text-muted">
+            You have no bookings yet. <a th:href="@{/events}">Book an event now!</a>
+        </p>
+    </div>
+
+    <!-- Booking cards -->
+    <div class="row" th:each="booking : ${bookings}">
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h5 th:text="${booking.event.title}">Event Name</h5>
+                <p><strong>Booking ID:</strong> <span th:text="${booking.id}"></span></p>
+                <p><strong>Customer Name:</strong> <span th:text="${booking.customerName}"></span></p>
+                <p><strong>Email:</strong> <span th:text="${booking.customerEmail}"></span></p>
+                <p><strong>Tickets:</strong> <span th:text="${booking.numberOfTickets}"></span></p>
+                <p><strong>Booking Date:</strong>
+                    <span th:text="${#temporals.format(booking.bookingDate, 'dd-MM-yyyy HH:mm')}"></span>
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a th:href="@{'/bookings/delete/' + ${booking.id}}"
+                       class="btn btn-danger btn-custom"
+                       onclick="return confirm('Are you sure you want to delete this booking?');">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
